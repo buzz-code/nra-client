@@ -146,7 +146,7 @@ export const createTheme = (options = {}) => {
                             backgroundColor: alpha(theme.palette.text.primary, 0.05),
                         },
                         '&.MuiTableRow-hover:hover': {
-                            backgroundColor: alpha(theme.palette.primary.main, 0.04),
+                            backgroundColor: alpha(theme.palette.primary.main, 0.08),
                         },
                     }),
                 },
