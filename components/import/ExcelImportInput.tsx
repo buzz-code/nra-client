@@ -1,8 +1,15 @@
 import { readAsExcel } from "@shared/utils/fileUtil";
 import { forwardRef, useCallback } from "react";
+import type { Sheet2JSONOpts } from "xlsx";
 
-export const ExcelImportInput = forwardRef<HTMLInputElement, any>(({ fields, onDataParsed, xlsxOptions = {} }, ref) => {
-    const processFile = useCallback(file => {
+interface ExcelImportInputProps {
+    fields: string[];
+    onDataParsed: (result: { name: string; data: any[] }) => void;
+    xlsxOptions?: Sheet2JSONOpts;
+}
+
+export const ExcelImportInput = forwardRef<HTMLInputElement, ExcelImportInputProps>(({ fields, onDataParsed, xlsxOptions = {} }, ref) => {
+    const processFile = useCallback((file: File) => {
         var name = file.name;
         readAsExcel(file, fields, xlsxOptions)
             .then(data => {
