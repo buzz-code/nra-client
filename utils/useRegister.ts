@@ -12,7 +12,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
  *
  * @example
  *
- * import { useRegister } from 'react-admin';
+ * import useRegister from '@shared/utils/useRegister';
  *
  * const RegisterButton = () => {
  *     const [loading, setLoading] = useState(false);
@@ -37,13 +37,11 @@ const useRegister = (): Register => {
     const afterLoginUrl = removeDoubleSlashes(`${basename}/`);
 
     const register = useCallback(
-        (params: any = {}, pathName) =>
+        (params: any = {}, pathName?: string) =>
             authProvider.register(params).then(ret => {
                 resetNotifications();
                 if (ret && ret.hasOwnProperty('redirectTo')) {
-                    if (ret) {
-                        navigate(ret.redirectTo);
-                    }
+                    navigate(ret.redirectTo);
                 } else {
                     const redirectUrl = pathName
                         ? pathName
