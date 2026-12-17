@@ -92,6 +92,7 @@ const Inputs = ({ isCreate, isAdmin }) => {
                 {!formData.isPaid && <TextInput source="additionalData.customTrialEndedMessage" {...rest} />}
             </>}
         </FormDataConsumer>
+        <TextInput source="additionalData.customAlertMessage" multiline />
         <CommonReferenceInput source="paymentTrackId" reference="payment_track" />
         <ReferenceField source="paymentTrackId" reference="payment_track" link={false} emptyText="">
             <Labeled label="מחיר לחודש"><TextField source="monthlyPrice" /></Labeled>
