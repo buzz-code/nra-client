@@ -7,6 +7,7 @@ interface TrialUser {
         trialEndDate?: string | number | Date;
         customTrialMessage?: string;
         customTrialEndedMessage?: string;
+        customAlertMessage?: string;
     };
 }
 
@@ -18,6 +19,14 @@ function isShowTrialMessage(permissions: any, user: TrialUser): boolean {
 }
 
 export function getTrialAlert(permissions: any, user: TrialUser): { type: AlertColor, message: string } {
+    // Admin-set notice for one user (e.g. access end date), shown even when paid
+    if (!isAdmin(permissions) && user?.additionalData?.customAlertMessage) {
+        return {
+            type: 'warning',
+            message: user.additionalData.customAlertMessage,
+        }
+    }
+
     if (!isShowTrialMessage(permissions, user)) return null;
 
     if (isTrialEnded(user)) {
