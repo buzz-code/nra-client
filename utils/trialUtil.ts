@@ -7,92 +7,36 @@ interface TrialUser {
         trialEndDate?: string | number | Date;
         customTrialMessage?: string;
         customTrialEndedMessage?: string;
-        customAlertMessage?: string;
-        accessEndDate?: string | number | Date;
     };
 }
 
-function isShowTrialMessage(permissions: any, user: TrialUser): boolean {
-    if (isAdmin(permissions)) return false;
-    if (!user) return false;
-    if (user.isPaid) return false;
-    return true;
-}
+const DAY_MS = 24 * 60 * 60 * 1000;
+// The notice shows only when the access end date is this close
+const NOTICE_DAYS = 30;
 
+// additionalData.trialEndDate is the user's last day of access (inclusive), for every user,
+// paid or not - same rule as the server. No date means no limit and no notice.
 export function getTrialAlert(permissions: any, user: TrialUser): { type: AlertColor, message: string } {
-    // Admin-set per-user notice and access end date, shown even when paid
-    if (!isAdmin(permissions) && user?.additionalData) {
-        const { customAlertMessage, accessEndDate } = user.additionalData;
-        if (accessEndDate && isAccessEnded(accessEndDate)) {
-            return {
-                type: 'error',
-                message: 'הגישה למערכת הסתיימה. לחידוש הגישה יש להסדיר את התשלום',
-            }
-        }
-        if (customAlertMessage || accessEndDate) {
-            return {
-                type: 'warning',
-                message: customAlertMessage || `הגישה למערכת מסתיימת בתאריך ${new Date(accessEndDate).toLocaleDateString('he-IL')}`,
-            }
-        }
-    }
+    if (isAdmin(permissions)) return null;
+    const trialEndDate = user?.additionalData?.trialEndDate;
+    if (!trialEndDate) return null;
 
-    if (!isShowTrialMessage(permissions, user)) return null;
+    const accessEnd = new Date(trialEndDate).getTime() + DAY_MS;
+    const leftDays = Math.ceil((accessEnd - Date.now()) / DAY_MS);
 
-    if (isTrialEnded(user)) {
+    if (leftDays <= 0) {
         return {
             type: 'error',
-            message: getTrialEndedMessage(user),
+            message: user.additionalData.customTrialEndedMessage || 'הגישה למערכת הסתיימה. לחידוש הגישה יש להסדיר את התשלום',
         }
     }
 
-    const leftDays = getLeftDays(user);
-    if (!leftDays) {
-        return {
-            type: 'info',
-            message: 'חשבון חינמי מוגבל בפעילות',
-        }
-    }
+    if (leftDays > NOTICE_DAYS) return null;
 
     return {
         type: 'warning',
-        message: getTrialMessage(user, leftDays),
+        message: user.additionalData.customTrialMessage
+            ? user.additionalData.customTrialMessage.replace('{0}', String(leftDays))
+            : `הגישה למערכת מסתיימת בעוד ${leftDays} ימים (${new Date(trialEndDate).toLocaleDateString('he-IL')})`,
     }
-}
-
-function getTrialMessage(user: TrialUser, leftDays: number): string {
-    if (user.additionalData?.customTrialMessage) {
-        return user.additionalData.customTrialMessage.replace('{0}', String(leftDays));
-    }
-    return `חשבון חינמי, ייסגר בעוד ${leftDays} ימים`;
-}
-
-function getTrialEndedMessage(user: TrialUser): string {
-    if (user.additionalData?.customTrialEndedMessage) {
-        return user.additionalData.customTrialEndedMessage;
-    }
-    return 'חשבונך נסגר עקב חוסר תשלום';
-}
-
-function isTrialEnded(user: TrialUser): boolean {
-    if (user.additionalData?.trialEndDate) {
-        const trialEndDate = new Date(user.additionalData.trialEndDate);
-        return trialEndDate < new Date();
-    }
-    return false;
-}
-
-function getLeftDays(user: TrialUser): number {
-    if (user.additionalData?.trialEndDate) {
-        const trialEndDate = new Date(user.additionalData.trialEndDate);
-        const leftMillis = trialEndDate.getTime() - new Date().getTime();
-        return Math.ceil(leftMillis / (1000 * 60 * 60 * 24));
-    }
-    return null;
-}
-
-// accessEndDate is the last day of access (inclusive), same rule as the server
-function isAccessEnded(accessEndDate: string | number | Date): boolean {
-    const DAY_MS = 24 * 60 * 60 * 1000;
-    return Date.now() >= new Date(accessEndDate).getTime() + DAY_MS;
 }

@@ -1,27 +1,31 @@
 import { getTrialAlert } from '../trialUtil';
 
-describe('getTrialAlert customAlertMessage', () => {
-    const user = { isPaid: true, additionalData: { customAlertMessage: 'הגישה מסתיימת' } };
+const daysFromNow = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
 
-    it('shows custom alert to paid user', () => {
-        expect(getTrialAlert({}, user)).toEqual({ type: 'warning', message: 'הגישה מסתיימת' });
-    });
-
-    it('hides custom alert from admin', () => {
-        expect(getTrialAlert({ admin: true }, user)).toBeNull();
-    });
-
-    it('shows nothing to paid user without custom alert', () => {
+describe('getTrialAlert', () => {
+    it('shows nothing without a date, paid or not', () => {
         expect(getTrialAlert({}, { isPaid: true })).toBeNull();
+        expect(getTrialAlert({}, { isPaid: false, additionalData: {} })).toBeNull();
     });
 
-    const daysFromNow = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
-
-    it('shows ended error after access end date', () => {
-        expect(getTrialAlert({}, { isPaid: true, additionalData: { accessEndDate: daysFromNow(-2), customAlertMessage: 'x' } }).type).toBe('error');
+    it('shows nothing when the date is more than a month away', () => {
+        expect(getTrialAlert({}, { isPaid: true, additionalData: { trialEndDate: daysFromNow(60) } })).toBeNull();
     });
 
-    it('shows custom warning on the access end date itself', () => {
-        expect(getTrialAlert({}, { isPaid: true, additionalData: { accessEndDate: daysFromNow(-0.5), customAlertMessage: 'x' } })).toEqual({ type: 'warning', message: 'x' });
+    it('warns a paid user within a month, with the custom message', () => {
+        expect(getTrialAlert({}, { isPaid: true, additionalData: { trialEndDate: daysFromNow(5), customTrialMessage: 'נשארו {0}' } }))
+            .toEqual({ type: 'warning', message: expect.stringMatching(/^נשארו \d+$/) });
+    });
+
+    it('still warns on the last day itself', () => {
+        expect(getTrialAlert({}, { additionalData: { trialEndDate: daysFromNow(-0.5) } }).type).toBe('warning');
+    });
+
+    it('shows the ended error after the last day', () => {
+        expect(getTrialAlert({}, { isPaid: true, additionalData: { trialEndDate: daysFromNow(-2) } }).type).toBe('error');
+    });
+
+    it('hides everything from admin', () => {
+        expect(getTrialAlert({ admin: true }, { additionalData: { trialEndDate: daysFromNow(-2) } })).toBeNull();
     });
 });
