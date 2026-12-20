@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import CommonReferenceInput from '@shared/components/fields/CommonReferenceInput';
 import { BulkActionButton } from '../crudContainers/BulkActionButton';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import EventIcon from '@mui/icons-material/Event';
 
 const ImpersonateButton = () => {
     const recordId = useGetRecordId();
@@ -40,8 +41,11 @@ const filters = [
 
 const Datagrid = ({ isAdmin, children, ...props }) => {
     const additionalBulkButtons = [
-        isAdmin && <BulkActionButton label='סימון שילם/לא שילם' icon={<CheckCircleIcon />} name='bulkUpdatePaid' key='bulkUpdatePaid' reloadOnEnd >
-            <BooleanInput source="isPaid" label="שילם" />
+        isAdmin && <BulkActionButton label='סימון פעיל/לא פעיל' icon={<CheckCircleIcon />} name='bulkUpdatePaid' key='bulkUpdatePaid' reloadOnEnd >
+            <BooleanInput source="isPaid" label="פעיל" />
+        </BulkActionButton>,
+        isAdmin && <BulkActionButton label='עדכון יום אחרון לגישה' icon={<EventIcon />} name='bulkUpdateAccessEndDate' key='bulkUpdateAccessEndDate' reloadOnEnd >
+            <DateInput source="trialEndDate" label="יום אחרון לגישה (ריק = ללא הגבלה)" />
         </BulkActionButton>,
     ];
     return (
@@ -56,6 +60,7 @@ const Datagrid = ({ isAdmin, children, ...props }) => {
             {isAdmin && <CommonJsonField source="additionalData" />}
             <CommonJsonField source="userInfo" />
             <BooleanField source="isPaid" />
+            <DateField source="additionalData.trialEndDate" />
             <ReferenceField source="paymentTrackId" reference="payment_track" />
             <DateField showDate showTime source="createdAt" />
             <DateField showDate showTime source="updatedAt" />
@@ -87,11 +92,11 @@ const Inputs = ({ isCreate, isAdmin }) => {
         <FormDataConsumer>
             {({ formData, ...rest }) => <>
                 {formData.isPaid && <TextInput source="paymentMethod" validate={required()} {...rest} />}
-                {!formData.isPaid && <DateInput source="additionalData.trialEndDate" {...rest} />}
-                {!formData.isPaid && <TextInput source="additionalData.customTrialMessage" {...rest} />}
-                {!formData.isPaid && <TextInput source="additionalData.customTrialEndedMessage" {...rest} />}
             </>}
         </FormDataConsumer>
+        <DateInput source="additionalData.trialEndDate" />
+        <TextInput source="additionalData.customTrialMessage" multiline />
+        <TextInput source="additionalData.customTrialEndedMessage" multiline />
         <CommonReferenceInput source="paymentTrackId" reference="payment_track" />
         <ReferenceField source="paymentTrackId" reference="payment_track" link={false} emptyText="">
             <Labeled label="מחיר לחודש"><TextField source="monthlyPrice" /></Labeled>

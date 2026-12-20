@@ -10,64 +10,35 @@ interface TrialUser {
     };
 }
 
-function isShowTrialMessage(permissions: any, user: TrialUser): boolean {
-    if (isAdmin(permissions)) return false;
-    if (!user) return false;
-    if (user.isPaid) return false;
-    return true;
-}
+const DAY_MS = 24 * 60 * 60 * 1000;
+// The notice shows only when the access end date is this close
+const NOTICE_DAYS = 30;
 
+// Same rule as the server: a not-active user (isPaid = false) is always blocked; an active user
+// is blocked from the day after additionalData.trialEndDate (last day of access, inclusive).
+// No date = no limit and no notice.
 export function getTrialAlert(permissions: any, user: TrialUser): { type: AlertColor, message: string } {
-    if (!isShowTrialMessage(permissions, user)) return null;
+    if (isAdmin(permissions) || !user) return null;
+    const trialEndDate = user.additionalData?.trialEndDate;
+    if (user.isPaid && !trialEndDate) return null;
 
-    if (isTrialEnded(user)) {
+    const leftDays = user.isPaid
+        ? Math.ceil((new Date(trialEndDate).getTime() + DAY_MS - Date.now()) / DAY_MS)
+        : 0;
+
+    if (leftDays <= 0) {
         return {
             type: 'error',
-            message: getTrialEndedMessage(user),
+            message: user.additionalData?.customTrialEndedMessage || 'הגישה למערכת הסתיימה. לחידוש הגישה יש להסדיר את התשלום',
         }
     }
 
-    const leftDays = getLeftDays(user);
-    if (!leftDays) {
-        return {
-            type: 'info',
-            message: 'חשבון חינמי מוגבל בפעילות',
-        }
-    }
+    if (leftDays > NOTICE_DAYS) return null;
 
     return {
         type: 'warning',
-        message: getTrialMessage(user, leftDays),
+        message: user.additionalData.customTrialMessage
+            ? user.additionalData.customTrialMessage.replace('{0}', String(leftDays))
+            : `הגישה למערכת מסתיימת בעוד ${leftDays} ימים (${new Date(trialEndDate).toLocaleDateString('he-IL')})`,
     }
-}
-
-function getTrialMessage(user: TrialUser, leftDays: number): string {
-    if (user.additionalData?.customTrialMessage) {
-        return user.additionalData.customTrialMessage.replace('{0}', String(leftDays));
-    }
-    return `חשבון חינמי, ייסגר בעוד ${leftDays} ימים`;
-}
-
-function getTrialEndedMessage(user: TrialUser): string {
-    if (user.additionalData?.customTrialEndedMessage) {
-        return user.additionalData.customTrialEndedMessage;
-    }
-    return 'חשבונך נסגר עקב חוסר תשלום';
-}
-
-function isTrialEnded(user: TrialUser): boolean {
-    if (user.additionalData?.trialEndDate) {
-        const trialEndDate = new Date(user.additionalData.trialEndDate);
-        return trialEndDate < new Date();
-    }
-    return false;
-}
-
-function getLeftDays(user: TrialUser): number {
-    if (user.additionalData?.trialEndDate) {
-        const trialEndDate = new Date(user.additionalData.trialEndDate);
-        const leftMillis = trialEndDate.getTime() - new Date().getTime();
-        return Math.ceil(leftMillis / (1000 * 60 * 60 * 24));
-    }
-    return null;
 }
