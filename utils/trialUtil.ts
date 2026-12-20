@@ -14,20 +14,22 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // The notice shows only when the access end date is this close
 const NOTICE_DAYS = 30;
 
-// additionalData.trialEndDate is the user's last day of access (inclusive), for every user,
-// paid or not - same rule as the server. No date means no limit and no notice.
+// Same rule as the server: a not-active user (isPaid = false) is always blocked; an active user
+// is blocked from the day after additionalData.trialEndDate (last day of access, inclusive).
+// No date = no limit and no notice.
 export function getTrialAlert(permissions: any, user: TrialUser): { type: AlertColor, message: string } {
-    if (isAdmin(permissions)) return null;
-    const trialEndDate = user?.additionalData?.trialEndDate;
-    if (!trialEndDate) return null;
+    if (isAdmin(permissions) || !user) return null;
+    const trialEndDate = user.additionalData?.trialEndDate;
+    if (user.isPaid && !trialEndDate) return null;
 
-    const accessEnd = new Date(trialEndDate).getTime() + DAY_MS;
-    const leftDays = Math.ceil((accessEnd - Date.now()) / DAY_MS);
+    const leftDays = user.isPaid
+        ? Math.ceil((new Date(trialEndDate).getTime() + DAY_MS - Date.now()) / DAY_MS)
+        : 0;
 
     if (leftDays <= 0) {
         return {
             type: 'error',
-            message: user.additionalData.customTrialEndedMessage || 'הגישה למערכת הסתיימה. לחידוש הגישה יש להסדיר את התשלום',
+            message: user.additionalData?.customTrialEndedMessage || 'הגישה למערכת הסתיימה. לחידוש הגישה יש להסדיר את התשלום',
         }
     }
 

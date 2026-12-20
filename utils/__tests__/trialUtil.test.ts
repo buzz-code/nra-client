@@ -3,9 +3,13 @@ import { getTrialAlert } from '../trialUtil';
 const daysFromNow = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
 
 describe('getTrialAlert', () => {
-    it('shows nothing without a date, paid or not', () => {
+    it('shows nothing to an active user without a date', () => {
         expect(getTrialAlert({}, { isPaid: true })).toBeNull();
-        expect(getTrialAlert({}, { isPaid: false, additionalData: {} })).toBeNull();
+    });
+
+    it('shows the ended error to a not-active user, whatever the date', () => {
+        expect(getTrialAlert({}, { isPaid: false }).type).toBe('error');
+        expect(getTrialAlert({}, { isPaid: false, additionalData: { trialEndDate: daysFromNow(60) } }).type).toBe('error');
     });
 
     it('shows nothing when the date is more than a month away', () => {
@@ -18,7 +22,7 @@ describe('getTrialAlert', () => {
     });
 
     it('still warns on the last day itself', () => {
-        expect(getTrialAlert({}, { additionalData: { trialEndDate: daysFromNow(-0.5) } }).type).toBe('warning');
+        expect(getTrialAlert({}, { isPaid: true, additionalData: { trialEndDate: daysFromNow(-0.5) } }).type).toBe('warning');
     });
 
     it('shows the ended error after the last day', () => {
