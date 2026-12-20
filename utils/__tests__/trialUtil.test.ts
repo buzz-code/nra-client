@@ -14,4 +14,14 @@ describe('getTrialAlert customAlertMessage', () => {
     it('shows nothing to paid user without custom alert', () => {
         expect(getTrialAlert({}, { isPaid: true })).toBeNull();
     });
+
+    const daysFromNow = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+
+    it('shows ended error after access end date', () => {
+        expect(getTrialAlert({}, { isPaid: true, additionalData: { accessEndDate: daysFromNow(-2), customAlertMessage: 'x' } }).type).toBe('error');
+    });
+
+    it('shows custom warning on the access end date itself', () => {
+        expect(getTrialAlert({}, { isPaid: true, additionalData: { accessEndDate: daysFromNow(-0.5), customAlertMessage: 'x' } })).toEqual({ type: 'warning', message: 'x' });
+    });
 });

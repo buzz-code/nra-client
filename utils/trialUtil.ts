@@ -8,6 +8,7 @@ interface TrialUser {
         customTrialMessage?: string;
         customTrialEndedMessage?: string;
         customAlertMessage?: string;
+        accessEndDate?: string | number | Date;
     };
 }
 
@@ -19,11 +20,20 @@ function isShowTrialMessage(permissions: any, user: TrialUser): boolean {
 }
 
 export function getTrialAlert(permissions: any, user: TrialUser): { type: AlertColor, message: string } {
-    // Admin-set notice for one user (e.g. access end date), shown even when paid
-    if (!isAdmin(permissions) && user?.additionalData?.customAlertMessage) {
-        return {
-            type: 'warning',
-            message: user.additionalData.customAlertMessage,
+    // Admin-set per-user notice and access end date, shown even when paid
+    if (!isAdmin(permissions) && user?.additionalData) {
+        const { customAlertMessage, accessEndDate } = user.additionalData;
+        if (accessEndDate && isAccessEnded(accessEndDate)) {
+            return {
+                type: 'error',
+                message: 'הגישה למערכת הסתיימה. לחידוש הגישה יש להסדיר את התשלום',
+            }
+        }
+        if (customAlertMessage || accessEndDate) {
+            return {
+                type: 'warning',
+                message: customAlertMessage || `הגישה למערכת מסתיימת בתאריך ${new Date(accessEndDate).toLocaleDateString('he-IL')}`,
+            }
         }
     }
 
@@ -79,4 +89,10 @@ function getLeftDays(user: TrialUser): number {
         return Math.ceil(leftMillis / (1000 * 60 * 60 * 24));
     }
     return null;
+}
+
+// accessEndDate is the last day of access (inclusive), same rule as the server
+function isAccessEnded(accessEndDate: string | number | Date): boolean {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    return Date.now() >= new Date(accessEndDate).getTime() + DAY_MS;
 }

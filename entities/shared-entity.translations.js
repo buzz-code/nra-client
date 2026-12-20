@@ -19,6 +19,7 @@ export const sharedEntityTranslations = {
       'additionalData.customTrialMessage': 'הודעה מקדימה חובת תשלום',
       'additionalData.customTrialEndedMessage': 'הודעת סיום חובת תשלום',
       'additionalData.customAlertMessage': 'הודעה למשתמש (מוצגת בראש האתר)',
+      'additionalData.accessEndDate': 'יום אחרון לגישה (נחסם למחרת)',
     }
   },
   image: {
