@@ -2,11 +2,13 @@ import { handleActionSuccess, handleError } from '@shared/utils/notifyUtil';
 import { useDataProvider, useListContext, useNotify } from 'react-admin';
 import { useMutation } from '@tanstack/react-query';
 import { BulkRequestButton } from './BulkRequestButton';
+import { useIsReadOnly } from '@shared/utils/readOnlyUtil';
 
 export const BulkActionButton = ({ label, icon, name, defaultRequestValues, reloadOnEnd = false, cacheValues, children }) => {
     const dataProvider = useDataProvider();
     const { selectedIds, onUnselectItems, resource } = useListContext();
     const notify = useNotify();
+    const isReadOnly = useIsReadOnly();
 
     const { mutate, isPending } = useMutation({
         mutationFn: (data) => {
@@ -26,6 +28,8 @@ export const BulkActionButton = ({ label, icon, name, defaultRequestValues, relo
                 });
         }
     });
+
+    if (isReadOnly) return null;
 
     return <BulkRequestButton label={label} name={name} mutate={mutate} isLoading={isPending} icon={icon}
         defaultRequestValues={defaultRequestValues} reloadOnEnd={reloadOnEnd} cacheValues={cacheValues} children={children} />

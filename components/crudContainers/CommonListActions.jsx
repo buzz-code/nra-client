@@ -4,6 +4,7 @@ import { ResourceImportButton } from '@shared/components/crudContainers/Resource
 import { ResourceExportButton } from './ResourceExportButton';
 import { AddToDashboardButton } from './AddToDashboardButton';
 import { AdvancedSortButton } from './AdvancedSort';
+import { useIsReadOnly } from '@shared/utils/readOnlyUtil';
 
 export const CommonListActions = ({ importer, configurable, children, ...props }) => {
     const {
@@ -15,6 +16,7 @@ export const CommonListActions = ({ importer, configurable, children, ...props }
     } = useListContext(props);
     const resource = useResourceContext(props);
     const { hasCreate } = useResourceDefinition(props);
+    const isReadOnly = useIsReadOnly();
     const filters = useContext(FilterContext);
     const { hasCreate: _, ...restProps } = props;
 
@@ -23,7 +25,7 @@ export const CommonListActions = ({ importer, configurable, children, ...props }
             <TopToolbar {...restProps}>
                 {filters && <FilterButton />}
                 <AdvancedSortButton />
-                {hasCreate && <CreateButton />}
+                {hasCreate && !isReadOnly && <CreateButton />}
                 {children}
                 {configurable && <SelectColumnsButton />}
                 <AddToDashboardButton />
@@ -63,6 +65,7 @@ export const CommonListActions = ({ importer, configurable, children, ...props }
             sort,
             exporter,
             hasCreate,
+            isReadOnly,
         ]
     );
 }

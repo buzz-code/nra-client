@@ -3,10 +3,13 @@ import { Typography } from '@mui/material';
 import Inbox from '@mui/icons-material/Inbox';
 import { useTranslate, useResourceDefinition, useResourceContext, useGetResourceLabel, CreateButton, useListContext } from 'react-admin';
 import { ResourceImportButton } from './ResourceImportButton';
+import { useIsReadOnly } from '@shared/utils/readOnlyUtil';
 
 export const EmptyPage = (props: EmptyProps) => {
     const { className } = props;
-    const { hasCreate } = useResourceDefinition(props);
+    const { hasCreate: canCreate } = useResourceDefinition(props);
+    const isReadOnly = useIsReadOnly();
+    const hasCreate = canCreate && !isReadOnly;
     const resource = useResourceContext(props);
     const { refetch } = useListContext();
 

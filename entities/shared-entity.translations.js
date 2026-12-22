@@ -15,7 +15,8 @@ export const sharedEntityTranslations = {
       mailAddressTitle: 'שם כתובת המייל',
       bccAddress: 'כתובת מייל לשליחת עותק',
       paymentTrackId: 'תוכנית',
-      'additionalData.trialEndDate': 'יום אחרון לגישה (נחסם למחרת)',
+      'additionalData.trialEndDate': 'יום אחרון לגישה (מהמחרת לצפייה בלבד)',
+      'additionalData.readOnly': 'צפייה בלבד',
       'additionalData.customTrialMessage': 'הודעה לפני סיום הגישה ({0} = ימים שנותרו)',
       'additionalData.customTrialEndedMessage': 'הודעה אחרי סיום הגישה',
     }

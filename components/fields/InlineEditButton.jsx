@@ -7,6 +7,7 @@ import Stack from '@mui/material/Stack';
 import EditIcon from '@mui/icons-material/Edit';
 import CircularProgress from '@mui/material/CircularProgress';
 import { handleError } from '@shared/utils/notifyUtil';
+import { useIsReadOnly } from '@shared/utils/readOnlyUtil';
 
 /**
  * A reusable dialog-based inline edit button for React-Admin Datagrids.
@@ -38,6 +39,7 @@ export const InlineEditButton = ({
     const notify = useNotify();
     const refresh = useRefresh();
     const translate = useTranslate();
+    const isReadOnly = useIsReadOnly();
     const [showDialog, setShowDialog] = useState(false);
 
     const handleSuccess = useCallback(() => {
@@ -87,6 +89,8 @@ export const InlineEditButton = ({
     }, [handleDialogClose, handleSave]);
 
     const isLoading = createResponse.isLoading || updateResponse.isLoading;
+
+    if (isReadOnly) return null;
 
     return <>
         <Button label={label} onClick={handleButtonClick} disabled={isLoading}>

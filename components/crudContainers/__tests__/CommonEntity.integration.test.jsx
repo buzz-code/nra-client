@@ -41,9 +41,9 @@ describe('inline edit reuses Inputs (payment-track shape)', () => {
         checkError: () => Promise.resolve(),
     };
 
-    const renderList = (dataProvider) => render(
+    const renderList = (dataProvider, auth = authProvider) => render(
         <TestMemoryRouter initialEntries={['/payment_track']}>
-            <AdminContext dataProvider={dataProvider} authProvider={authProvider}>
+            <AdminContext dataProvider={dataProvider} authProvider={auth}>
                 <ResourceContextProvider value="payment_track">
                     <List />
                 </ResourceContextProvider>
@@ -59,6 +59,20 @@ describe('inline edit reuses Inputs (payment-track shape)', () => {
 
         expect(await screen.findByText('Basic')).toBeInTheDocument();
         expect(screen.getByText('Basic plan')).toBeInTheDocument();
+    });
+
+    it('hides the edit button and the row link from a read-only user', async () => {
+        const dataProvider = testDataProvider({
+            getList: () => Promise.resolve({ data: [record], total: 1 }),
+        });
+        renderList(dataProvider, {
+            ...authProvider,
+            getIdentity: () => Promise.resolve({ id: 1, readOnlyMessage: 'read only' }),
+        });
+
+        expect(await screen.findByText('Basic')).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'עריכה' })).not.toBeInTheDocument());
+        expect(document.querySelector('.RaDatagrid-clickableRow')).toBeNull();
     });
 
     it('reuses the entity Inputs inside the inline edit dialog, pre-filled with the row record', async () => {

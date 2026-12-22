@@ -29,6 +29,12 @@ describe('getTrialAlert', () => {
         expect(getTrialAlert({}, { isPaid: true, additionalData: { trialEndDate: daysFromNow(-2) } }).type).toBe('error');
     });
 
+    it('tells a user marked as read-only, without a payment message', () => {
+        const alert = getTrialAlert({}, { isPaid: false, additionalData: { readOnly: true, trialEndDate: daysFromNow(5) } });
+        expect(alert).toEqual({ type: 'info', message: expect.stringContaining('לצפייה בלבד') });
+        expect(alert.message).not.toContain('תשלום');
+    });
+
     it('hides everything from admin', () => {
         expect(getTrialAlert({ admin: true }, { additionalData: { trialEndDate: daysFromNow(-2) } })).toBeNull();
     });

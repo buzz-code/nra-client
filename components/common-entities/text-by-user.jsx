@@ -9,6 +9,7 @@ import Stack from '@mui/material/Stack';
 import EditIcon from '@mui/icons-material/Edit';
 import CircularProgress from '@mui/material/CircularProgress';
 import { handleError } from '@shared/utils/notifyUtil';
+import { useIsReadOnly } from '@shared/utils/readOnlyUtil';
 import { adminUserFilter } from '@shared/components/fields/PermissionFilter';
 
 const filters = [
@@ -40,6 +41,7 @@ const EditTextButton = ({ label, icon, loader }) => {
     const notify = useNotify();
     const refresh = useRefresh();
     const translate = useTranslate();
+    const isReadOnly = useIsReadOnly();
     const [showDialog, setShowDialog] = useState(false);
 
     const handleSuccess = () => {
@@ -92,6 +94,8 @@ const EditTextButton = ({ label, icon, loader }) => {
     }, [handleDialogClose, handleSave]);
 
     const isLoading = createResponse.isLoading || updateResponse.isLoading;
+
+    if (isReadOnly) return null;
 
     return <>
         <Button label={label} onClick={handleButtonClick} disabled={isLoading}>

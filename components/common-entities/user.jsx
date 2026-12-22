@@ -95,6 +95,7 @@ const Inputs = ({ isCreate, isAdmin }) => {
             </>}
         </FormDataConsumer>
         <DateInput source="additionalData.trialEndDate" />
+        <BooleanInput source="additionalData.readOnly" />
         <TextInput source="additionalData.customTrialMessage" multiline />
         <TextInput source="additionalData.customTrialEndedMessage" multiline />
         <CommonReferenceInput source="paymentTrackId" reference="payment_track" />
