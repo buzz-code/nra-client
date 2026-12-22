@@ -1,10 +1,9 @@
 import { isAdmin } from "./permissionsUtil";
+import { formatHebrewAndGregorianDate } from "./hebrew.util";
 import { AlertColor } from "@mui/material/Alert";
 
 interface TrialUser {
-    isPaid?: boolean;
     additionalData?: {
-        readOnly?: boolean;
         trialEndDate?: string | number | Date;
         customTrialMessage?: string;
         customTrialEndedMessage?: string;
@@ -15,37 +14,28 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // The notice shows only when the access end date is this close
 const NOTICE_DAYS = 30;
 
-// Same rule as the server: a not-active user (isPaid = false) is always read-only; an active user
-// is read-only from the day after additionalData.trialEndDate (last day of access, inclusive).
-// No date = no limit and no notice. A user an admin marked as read-only sees only that.
+const DEFAULT_MESSAGE = 'הגישה למערכת מסתיימת ב{תאריך}';
+const DEFAULT_ENDED_MESSAGE = 'הגישה לעריכה הסתיימה ב{תאריך} והמערכת פתוחה לצפייה בלבד. לחידוש הגישה יש להסדיר את התשלום';
+
+// Same rule as the server: read-only from the day after additionalData.trialEndDate (last day of
+// access, inclusive). No date = no limit and no notice.
+// Messages may contain {תאריך} (the end date, Hebrew and Gregorian) and {0} (days left).
 export function getTrialAlert(permissions: any, user: TrialUser): { type: AlertColor, message: string } {
-    if (isAdmin(permissions) || !user) return null;
-    if (user.additionalData?.readOnly) {
-        return {
-            type: 'info',
-            message: 'המערכת פתוחה לצפייה בלבד: אפשר לראות נתונים, לייצא ולהפיק דוחות, בלי להוסיף או לשנות',
-        };
-    }
-    const trialEndDate = user.additionalData?.trialEndDate;
-    if (user.isPaid && !trialEndDate) return null;
+    const { trialEndDate, customTrialMessage, customTrialEndedMessage } = user?.additionalData ?? {};
+    if (isAdmin(permissions) || !trialEndDate) return null;
 
-    const leftDays = user.isPaid
-        ? Math.ceil((new Date(trialEndDate).getTime() + DAY_MS - Date.now()) / DAY_MS)
-        : 0;
-
-    if (leftDays <= 0) {
-        return {
-            type: 'error',
-            message: user.additionalData?.customTrialEndedMessage || 'הגישה לעריכה הסתיימה והמערכת פתוחה לצפייה בלבד. לחידוש הגישה יש להסדיר את התשלום',
-        }
-    }
-
+    const leftDays = Math.ceil((new Date(trialEndDate).getTime() + DAY_MS - Date.now()) / DAY_MS);
     if (leftDays > NOTICE_DAYS) return null;
 
+    const isEnded = leftDays <= 0;
+    const template = isEnded
+        ? customTrialEndedMessage || DEFAULT_ENDED_MESSAGE
+        : customTrialMessage || DEFAULT_MESSAGE;
+
     return {
-        type: 'warning',
-        message: user.additionalData.customTrialMessage
-            ? user.additionalData.customTrialMessage.replace('{0}', String(leftDays))
-            : `הגישה למערכת מסתיימת בעוד ${leftDays} ימים (${new Date(trialEndDate).toLocaleDateString('he-IL')})`,
-    }
+        type: isEnded ? 'error' : 'warning',
+        message: template
+            .replaceAll('{תאריך}', formatHebrewAndGregorianDate(trialEndDate))
+            .replaceAll('{0}', String(Math.max(leftDays, 0))),
+    };
 }

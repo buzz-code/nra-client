@@ -36,13 +36,14 @@ const filters = [
     <TextInput source="email" alwaysOn />,
     <TextInput source="phoneNumber" />,
     <TextInput source="userInfo:$cont" label="מידע נוסף" />,
-    <NullableBooleanInput source="isPaid" alwaysOn />,
+    <NullableBooleanInput source="extra.hasAccess" label="פעיל" alwaysOn />,
+    <NullableBooleanInput source="isPaid" />,
 ];
 
 const Datagrid = ({ isAdmin, children, ...props }) => {
     const additionalBulkButtons = [
-        isAdmin && <BulkActionButton label='סימון פעיל/לא פעיל' icon={<CheckCircleIcon />} name='bulkUpdatePaid' key='bulkUpdatePaid' reloadOnEnd >
-            <BooleanInput source="isPaid" label="פעיל" />
+        isAdmin && <BulkActionButton label='סימון שילם/לא שילם' icon={<CheckCircleIcon />} name='bulkUpdatePaid' key='bulkUpdatePaid' reloadOnEnd >
+            <BooleanInput source="isPaid" label="שילם" />
         </BulkActionButton>,
         isAdmin && <BulkActionButton label='עדכון יום אחרון לגישה' icon={<EventIcon />} name='bulkUpdateAccessEndDate' key='bulkUpdateAccessEndDate' reloadOnEnd >
             <DateInput source="trialEndDate" label="יום אחרון לגישה (ריק = ללא הגבלה)" />
@@ -95,7 +96,6 @@ const Inputs = ({ isCreate, isAdmin }) => {
             </>}
         </FormDataConsumer>
         <DateInput source="additionalData.trialEndDate" />
-        <BooleanInput source="additionalData.readOnly" />
         <TextInput source="additionalData.customTrialMessage" multiline />
         <TextInput source="additionalData.customTrialEndedMessage" multiline />
         <CommonReferenceInput source="paymentTrackId" reference="payment_track" />
@@ -118,7 +118,7 @@ const entity = {
     Inputs,
     Representation,
     filters,
-    filterDefaultValues: { isPaid: true },
+    filterDefaultValues: { extra: { hasAccess: true } },
 };
 
 export default getResourceComponents(entity);
