@@ -5,6 +5,7 @@ import { BulkFixTimezoneShiftButton } from '@shared/components/crudContainers/Bu
 import { useEffect, useRef } from 'react';
 import { SortColumnsProvider, useRegisterSortColumns } from '@shared/components/crudContainers/AdvancedSort';
 import { useDefaultPageSize } from '@shared/utils/settingsUtil';
+import { useIsReadOnly } from '@shared/utils/readOnlyUtil';
 import { PAGE_SIZE_OPTIONS } from '@shared/config/settings';
 
 const useBulkActionButtons = (readonly, additionalBulkButtons = [], hasDelete, props) => {
@@ -99,14 +100,16 @@ export const CommonList = ({ children, importer, exporter, filterDefaultValues, 
 }
 
 export const CommonDatagrid = ({ children, readonly, additionalBulkButtons, hasDelete, configurable = true, InlineEdit, empty = <CommonEmpty />, ...props }) => {
-    const bulkActionButtons = useBulkActionButtons(readonly, additionalBulkButtons, hasDelete, props);
+    const isReadOnly = useIsReadOnly();
+    const isLocked = readonly || isReadOnly;
+    const bulkActionButtons = useBulkActionButtons(isLocked, additionalBulkButtons, hasDelete && !isReadOnly, props);
     const RaDataGrid = configurable ? DatagridConfigurable : Datagrid;
     useRegisterSortColumns(children);
 
     return (
-        <RaDataGrid rowClick={!readonly && 'edit'} bulkActionButtons={bulkActionButtons} empty={empty} {...props}>
+        <RaDataGrid rowClick={!isLocked && 'edit'} bulkActionButtons={bulkActionButtons} empty={empty} {...props}>
             {children}
-            {InlineEdit && <InlineEdit />}
+            {InlineEdit && !isReadOnly && <InlineEdit />}
         </RaDataGrid>
     )
 }

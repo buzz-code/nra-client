@@ -52,6 +52,7 @@ jest.mock('react-admin', () => ({
     useRefresh: () => mockRefresh,
     useRecordContext: () => mockRecord,
     useTranslate: () => (key) => key,
+    useGetIdentity: () => ({ data: undefined }),
 }));
 
 jest.mock('@mui/material/Dialog', () => ({ children, open }) => (

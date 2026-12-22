@@ -2,6 +2,7 @@ import { Form, TextField, TextInput, useNotify, useRecordContext, useRefresh, us
 import { useFormContext } from 'react-hook-form';
 import { useState, useCallback } from 'react';
 import { handleError } from '@shared/utils/notifyUtil';
+import { useIsReadOnly } from '@shared/utils/readOnlyUtil';
 import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
 
@@ -62,6 +63,7 @@ export const InlineEditCell = ({
     const contextResource = useResourceContext();
     const notify = useNotify();
     const refresh = useRefresh();
+    const isReadOnly = useIsReadOnly();
     const [isEditing, setIsEditing] = useState(false);
 
     const [update, { isLoading }] = useUpdate(undefined, undefined, {
@@ -90,6 +92,10 @@ export const InlineEditCell = ({
         const data = transform ? transform(formData[source], record) : { [source]: formData[source] };
         update(resource ?? contextResource, { id: record.id, data, previousData: record });
     }, [record, source, transform, update, resource, contextResource]);
+
+    if (isReadOnly) {
+        return <TextField source={source} label={label} sortable={sortable} />;
+    }
 
     if (isEditing) {
         return (

@@ -5,6 +5,7 @@ import CustomAppBar from './CustomAppBar';
 import DirectionalThemeProvider from './DirectionalThemeProvider';
 import { useIsAdmin } from '@shared/utils/permissionsUtil';
 import { filterArrayByParams } from '@shared/utils/filtersUtil';
+import { useIsReadOnly } from '@shared/utils/readOnlyUtil';
 import { TrialMessage } from './TrialMessage';
 import { YemotMigrationBanner } from './YemotMigrationBanner';
 import { setRumUser } from '@shared/utils/openobserveRumUtil';
@@ -18,10 +19,11 @@ const AppBar = (props) => <CustomAppBar {...props} content={useContext(AppBarCon
 // isn't scoped by school year).
 const CustomLayout = ({ customMenuItems, menuGroups, appBarContent, children }) => {
     const isAdmin = useIsAdmin();
+    const isReadOnly = useIsReadOnly();
     const { permissions } = usePermissions();
     const { data: identity } = useGetIdentity();
-    const customMenuItemsArr = filterArrayByParams(customMenuItems, { isAdmin, permissions });
-    const menuItemsArr = filterArrayByParams(menuGroups, { isAdmin, permissions });
+    const customMenuItemsArr = filterArrayByParams(customMenuItems, { isAdmin, permissions, isReadOnly });
+    const menuItemsArr = filterArrayByParams(menuGroups, { isAdmin, permissions, isReadOnly });
 
     useEffect(() => {
         if (identity) {

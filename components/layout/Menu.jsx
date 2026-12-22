@@ -4,11 +4,13 @@ import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import SubMenu from './SubMenu';
 import { useIsAdmin } from '@shared/utils/permissionsUtil';
 import { filterArrayByParams } from '@shared/utils/filtersUtil';
+import { useIsReadOnly } from '@shared/utils/readOnlyUtil';
 
 const CustomMenu = ({ menuGroups, children }) => {
     const resources = useResourceDefinitions();
     const hasDashboard = useHasDashboard();
     const isAdmin = useIsAdmin();
+    const isReadOnly = useIsReadOnly();
     const { permissions } = usePermissions();
 
     const [menuGroupsArr, otherResources] = useMemo(() => {
@@ -34,7 +36,7 @@ const CustomMenu = ({ menuGroups, children }) => {
         }
 
         for (const group of groupsArr) {
-            group.children = filterArrayByParams(group.routes ?? [], { isAdmin, permissions });
+            group.children = filterArrayByParams(group.routes ?? [], { isAdmin, permissions, isReadOnly });
             group.children.unshift(...group.resources.map(name => (
                 <Menu.ResourceItem key={name} name={name} />
             )));
@@ -44,7 +46,7 @@ const CustomMenu = ({ menuGroups, children }) => {
             groupsArr,
             otherResources,
         ];
-    }, [resources, menuGroups, isAdmin, permissions]);
+    }, [resources, menuGroups, isAdmin, permissions, isReadOnly]);
 
     return (
         <Menu>
