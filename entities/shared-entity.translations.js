@@ -9,15 +9,13 @@ export const sharedEntityTranslations = {
       password: 'סיסמא',
       phoneNumber: 'מספר טלפון',
       userInfo: 'מידע על המשתמש',
-      isPaid: 'שילם',
       paymentMethod: 'אופן התשלום',
       mailAddressAlias: 'כתובת המייל ממנה יישלחו מיילים',
       mailAddressTitle: 'שם כתובת המייל',
       bccAddress: 'כתובת מייל לשליחת עותק',
       paymentTrackId: 'תוכנית',
-      'additionalData.trialEndDate': 'יום אחרון לגישה (מהמחרת לצפייה בלבד)',
-      'additionalData.customTrialMessage': 'הודעה לפני סיום הגישה ({תאריך} = תאריך הסיום, {0} = ימים שנותרו)',
-      'additionalData.customTrialEndedMessage': 'הודעה אחרי סיום הגישה ({תאריך} = תאריך הסיום)',
+      accessEndDate: 'יום אחרון לגישה (ריק = ללא הגבלה)',
+      accessMessage: 'הודעה אחרת על סיום הגישה ({תאריך} = תאריך הסיום)',
     }
   },
   image: {
