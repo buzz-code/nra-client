@@ -1,4 +1,4 @@
-import { BooleanField, BooleanInput, Button, DateField, DateTimeInput, EmailField, FormDataConsumer, maxLength, required, TextField, TextInput, useAuthProvider, useDataProvider, ReferenceField, Labeled, DateInput, useGetRecordId, ReferenceInput, NullableBooleanInput } from 'react-admin';
+import { BooleanInput, Button, DateField, DateTimeInput, EmailField, FormDataConsumer, maxLength, required, TextField, TextInput, useAuthProvider, useDataProvider, ReferenceField, Labeled, DateInput, useGetRecordId, ReferenceInput, SelectInput } from 'react-admin';
 import { permissionKeys } from '@shared/config/permissionsConfig';
 import { appPermissions } from 'src/utils/appPermissions';
 import { CommonDatagrid } from '@shared/components/crudContainers/CommonList';
@@ -9,7 +9,6 @@ import PersonIcon from '@mui/icons-material/Person';
 import { useNavigate } from 'react-router-dom';
 import CommonReferenceInput from '@shared/components/fields/CommonReferenceInput';
 import { BulkActionButton } from '../crudContainers/BulkActionButton';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import EventIcon from '@mui/icons-material/Event';
 
 const ImpersonateButton = () => {
@@ -31,21 +30,25 @@ const ImpersonateButton = () => {
     );
 }
 
+const accessChoices = [
+    { id: 'active', name: 'פעיל' },
+    { id: 'endingSoon', name: 'נגמר בחודש הקרוב' },
+    { id: 'yearEnd', name: 'עד סוף שנת הלימודים' },
+    { id: 'ended', name: 'הסתיים (צפייה בלבד)' },
+];
+
 const filters = [
     <TextInput source="name" alwaysOn />,
     <TextInput source="email" alwaysOn />,
     <TextInput source="phoneNumber" />,
     <TextInput source="userInfo:$cont" label="מידע נוסף" />,
-    <NullableBooleanInput source="isPaid" alwaysOn />,
+    <SelectInput source="extra.access" label="גישה" choices={accessChoices} alwaysOn />,
 ];
 
 const Datagrid = ({ isAdmin, children, ...props }) => {
     const additionalBulkButtons = [
-        isAdmin && <BulkActionButton label='סימון פעיל/לא פעיל' icon={<CheckCircleIcon />} name='bulkUpdatePaid' key='bulkUpdatePaid' reloadOnEnd >
-            <BooleanInput source="isPaid" label="פעיל" />
-        </BulkActionButton>,
         isAdmin && <BulkActionButton label='עדכון יום אחרון לגישה' icon={<EventIcon />} name='bulkUpdateAccessEndDate' key='bulkUpdateAccessEndDate' reloadOnEnd >
-            <DateInput source="trialEndDate" label="יום אחרון לגישה (ריק = ללא הגבלה)" />
+            <DateInput source="accessEndDate" label="יום אחרון לגישה (ריק = ללא הגבלה)" />
         </BulkActionButton>,
     ];
     return (
@@ -59,8 +62,7 @@ const Datagrid = ({ isAdmin, children, ...props }) => {
             {isAdmin && <CommonJsonField source="permissions" />}
             {isAdmin && <CommonJsonField source="additionalData" />}
             <CommonJsonField source="userInfo" />
-            <BooleanField source="isPaid" />
-            <DateField source="additionalData.trialEndDate" />
+            <DateField source="accessEndDate" />
             <ReferenceField source="paymentTrackId" reference="payment_track" />
             <DateField showDate showTime source="createdAt" />
             <DateField showDate showTime source="updatedAt" />
@@ -78,7 +80,6 @@ const Inputs = ({ isCreate, isAdmin }) => {
         {isAdmin && <TextInput source="password" />}
         <TextInput source="phoneNumber" validate={maxLength(11)} />
         {isAdmin && <ReferenceInput source="effective_id" reference="user" />}
-        {isAdmin && <TextInput source="active" />}
         {isAdmin && <CommonJsonInput source="permissions" />}
         {isAdmin && Object.values(permissionKeys).map((key) => (
             <BooleanInput key={key} source={`permissions.${key}`} />
@@ -88,16 +89,9 @@ const Inputs = ({ isCreate, isAdmin }) => {
         ))}
         {isAdmin && <CommonJsonInput source="additionalData" />}
         {isAdmin && <CommonJsonInput source="userInfo" />}
-        <BooleanInput source="isPaid" />
-        <FormDataConsumer>
-            {({ formData, ...rest }) => <>
-                {formData.isPaid && <TextInput source="paymentMethod" validate={required()} {...rest} />}
-            </>}
-        </FormDataConsumer>
-        <DateInput source="additionalData.trialEndDate" />
-        <BooleanInput source="additionalData.readOnly" />
-        <TextInput source="additionalData.customTrialMessage" multiline />
-        <TextInput source="additionalData.customTrialEndedMessage" multiline />
+        <DateInput source="accessEndDate" />
+        <TextInput source="accessMessage" multiline validate={maxLength(1000)} />
+        <TextInput source="paymentMethod" />
         <CommonReferenceInput source="paymentTrackId" reference="payment_track" />
         <ReferenceField source="paymentTrackId" reference="payment_track" link={false} emptyText="">
             <Labeled label="מחיר לחודש"><TextField source="monthlyPrice" /></Labeled>
@@ -118,7 +112,7 @@ const entity = {
     Inputs,
     Representation,
     filters,
-    filterDefaultValues: { isPaid: true },
+    filterDefaultValues: { extra: { access: 'active' } },
 };
 
 export default getResourceComponents(entity);

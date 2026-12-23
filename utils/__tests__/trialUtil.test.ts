@@ -1,41 +1,35 @@
 import { getTrialAlert } from '../trialUtil';
 
-const daysFromNow = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+const alertFor = (user: any, permissions = {}) => getTrialAlert(permissions, user);
 
 describe('getTrialAlert', () => {
-    it('shows nothing to an active user without a date', () => {
-        expect(getTrialAlert({}, { isPaid: true })).toBeNull();
+    beforeEach(() => jest.useFakeTimers().setSystemTime(new Date('2026-12-22T10:00:00Z')));
+    afterEach(() => jest.useRealTimers());
+
+    it('shows nothing without a date, or when it is more than a month away', () => {
+        expect(alertFor(undefined)).toBeNull();
+        expect(alertFor({ accessEndDate: null })).toBeNull();
+        expect(alertFor({ accessEndDate: '2027-08-31' })).toBeNull();
     });
 
-    it('shows the ended error to a not-active user, whatever the date', () => {
-        expect(getTrialAlert({}, { isPaid: false }).type).toBe('error');
-        expect(getTrialAlert({}, { isPaid: false, additionalData: { trialEndDate: daysFromNow(60) } }).type).toBe('error');
+    it('warns within a month, with the Hebrew and Gregorian date', () => {
+        expect(alertFor({ accessEndDate: '2026-12-25' })).toEqual({
+            type: 'warning',
+            message: 'הגישה למערכת מסתיימת ביום שישי, ט״ו בטבת תשפ״ז (25.12.2026). להמשך השימוש יש להסדיר את התשלום',
+        });
     });
 
-    it('shows nothing when the date is more than a month away', () => {
-        expect(getTrialAlert({}, { isPaid: true, additionalData: { trialEndDate: daysFromNow(60) } })).toBeNull();
+    it('still warns on the last day, and shows the ended error from the next one', () => {
+        expect(alertFor({ accessEndDate: '2026-12-22' }).type).toBe('warning');
+        expect(alertFor({ accessEndDate: '2026-12-21' })).toEqual({ type: 'error', message: expect.stringContaining('לצפייה בלבד') });
     });
 
-    it('warns a paid user within a month, with the custom message', () => {
-        expect(getTrialAlert({}, { isPaid: true, additionalData: { trialEndDate: daysFromNow(5), customTrialMessage: 'נשארו {0}' } }))
-            .toEqual({ type: 'warning', message: expect.stringMatching(/^נשארו \d+$/) });
-    });
-
-    it('still warns on the last day itself', () => {
-        expect(getTrialAlert({}, { isPaid: true, additionalData: { trialEndDate: daysFromNow(-0.5) } }).type).toBe('warning');
-    });
-
-    it('shows the ended error after the last day', () => {
-        expect(getTrialAlert({}, { isPaid: true, additionalData: { trialEndDate: daysFromNow(-2) } }).type).toBe('error');
-    });
-
-    it('tells a user marked as read-only, without a payment message', () => {
-        const alert = getTrialAlert({}, { isPaid: false, additionalData: { readOnly: true, trialEndDate: daysFromNow(5) } });
-        expect(alert).toEqual({ type: 'info', message: expect.stringContaining('לצפייה בלבד') });
-        expect(alert.message).not.toContain('תשלום');
+    it('uses the custom message, with or without the date', () => {
+        expect(alertFor({ accessEndDate: '2027-01-08', accessMessage: 'פתוח עד {תאריך}' }).message).toBe('פתוח עד יום שישי, כ״ט בטבת תשפ״ז (8.1.2027)');
+        expect(alertFor({ accessEndDate: '2026-12-01', accessMessage: 'צפייה בלבד' }).message).toBe('צפייה בלבד');
     });
 
     it('hides everything from admin', () => {
-        expect(getTrialAlert({ admin: true }, { additionalData: { trialEndDate: daysFromNow(-2) } })).toBeNull();
+        expect(alertFor({ accessEndDate: '2026-12-01' }, { admin: true })).toBeNull();
     });
 });

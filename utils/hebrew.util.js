@@ -1,4 +1,4 @@
-import { getIndexByJewishMonth, getJewishMonthByIndex, getJewishMonthInHebrew, getJewishMonthsInOrder } from 'jewish-date';
+import { getIndexByJewishMonth, getJewishMonthByIndex, getJewishMonthInHebrew, getJewishMonthsInOrder, toHebrewJewishDate, toJewishDate } from 'jewish-date';
 
 export function getHebrewMonthName(year, monthIndex) {
     if (!year || !monthIndex) return '';
@@ -22,4 +22,13 @@ export function getHebrewMonthsList(year) {
             name: getJewishMonthInHebrew(month),
             index,
         }));
+}
+
+// e.g. יום שישי, ט״ו בטבת תשפ״ז (25.12.2026)
+export function formatHebrewAndGregorianDate(value) {
+    const date = new Date(value);
+    const { day, monthName, year } = toHebrewJewishDate(toJewishDate(date));
+    const weekday = date.toLocaleDateString('he-IL', { weekday: 'long' });
+    const gregorian = `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
+    return `${weekday}, ${day} ב${monthName} ${year.replace(/^ה/, '')} (${gregorian})`;
 }
