@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import { useMemo } from 'react';
 import { getTrialAlert } from '@shared/utils/trialUtil';
 
-export const TrialMessage = ({ }) => {
+export const TrialMessage = () => {
     const { permissions } = usePermissions();
     const { data: identity } = useGetIdentity();
     const trialMessage = useMemo(() => getTrialAlert(permissions, identity), [permissions, identity]);

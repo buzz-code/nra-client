@@ -1,3 +1,4 @@
+import type { ElementType } from 'react';
 import { styled } from '@mui/material/styles';
 import { Typography } from '@mui/material';
 import Inbox from '@mui/icons-material/Inbox';
@@ -64,7 +65,7 @@ export interface EmptyProps {
     resource?: string;
     hasCreate?: boolean;
     className?: string;
-    importer?: any;
+    importer?: { fields: string[]; datagrid?: ElementType };
 }
 
 const PREFIX = 'RaEmpty';
