@@ -16,7 +16,7 @@ const ENDED_MESSAGE = 'הגישה לעריכה הסתיימה ב{תאריך} ו�
 
 // Same rule as the server: read-only from the day after accessEndDate. No date = no limit, no notice.
 // {תאריך} in the message is replaced by the date, Hebrew and Gregorian.
-export function getTrialAlert(permissions: any, user: AccessUser): { type: AlertColor, message: string } {
+export function getTrialAlert(permissions: Record<string, unknown> | undefined, user: AccessUser | undefined): { type: AlertColor, message: string } | null {
     if (isAdmin(permissions) || !user?.accessEndDate) return null;
 
     const leftMs = new Date(user.accessEndDate).getTime() + DAY_MS - Date.now();
